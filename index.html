@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITE-399</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <nav>
+        <a href="#home" class="logo">Students Complaint & Feedback Management</a>
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#services">Categories</a>
+            <a href="#submit">Submit</a>
+            <a href="#track">Track Ticket</a>
+        </div>
+    </nav>
+
+    <header id="home" class="hero">
+        <img src="ha.jpg" alt="Home Background" class="hero-img">
+        <div class="hero-content">
+            <h1>We Help Students Grow <span>And Resolve</span></h1>
+            <br>
+            <a href="#submit" class="btn btn-gold" onclick="setMode('complaint')">File a Complaint</a>
+            <a href="#submit" class="btn btn-white" onclick="setMode('feedback')">Give Feedback</a>
+        </div>
+    </header>
+
+    <section id="about" class="about-container">
+        <div class="about-text">
+            <h2>Your Voice <span>Matters</span></h2>
+            <div class="gold-line"></div>
+            <p>Our Student Complaint and Feedback Management is built on the fundamental belief that every voice
+                matters. In a large academic environment, it is easy for individual concerns to feel lost in the noise,
+                but we recognize that progress is driven by the diverse perspectives of our students. </p>
+            <p>By ensuring that every voice is captured, tracked, and respected, we move beyond simple problem-solving
+                and toward a culture of mutual respect and continuous growth.</p>
+            <a href="#submit" class="btn btn-gold">Get Started</a>
+        </div>
+        <div class="about-image">
+            <img src="talk.jpg" alt="Student Life">
+        </div>
+    </section>
+
+    <section id="services" class="services-section">
+        <h2>Categories</h2>
+        <div class="gold-line" style="margin: 10px auto;"></div>
+        <div class="grid">
+            <div class="service-card">
+                <span class="card-icon">🏢</span>
+                <h3>Rooms & Facilities</h3>
+                <p>Feedback / Report issues with AC, lighting, furniture, or classroom maintenance.</p>
+            </div>
+
+            <div class="service-card">
+                <span class="card-icon">🍴</span>
+                <h3>Cafeteria</h3>
+                <p>Feedback / Report issues on food quality, hygiene, and dining hall services.</p>
+            </div>
+
+            <div class="service-card">
+                <span class="card-icon">🎓</span>
+                <h3>School Concern & Feedbacks</h3>
+                <p>General administrative issues, security, or student service feedback.</p>
+            </div>
+
+            <div class="service-card">
+                <span class="card-icon">💻</span>
+                <h3>IT Concern & Feedbacks</h3>
+                <p>Feedback / Report issues with the student portal, SIS, internet connection, or other technical
+                    problems. </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="submit" class="form-section">
+        <h2>Submit Your Complaint | Feedback</h2>
+        <div class="gold-line" style="margin: 10px auto;"></div>
+
+        <div class="toggle-group">
+            <div id="cToggle" class="toggle-btn active-comp" onclick="setMode('complaint')">FILE COMPLAINT</div>
+            <div id="fToggle" class="toggle-btn" onclick="setMode('feedback')">GIVE FEEDBACK</div>
+        </div>
+
+        <!-- CHANGED: added action to submit.php -->
+        <form class="feedback-form" id="mainForm" action="" method="POST">
+            <input type="hidden" id="submissionType" name="submissionType" value="complaint">
+
+            <!-- Identity -->
+            <label>Submission Type</label>
+            <div style="display:flex; gap:15px; margin-bottom:10px;">
+                <label>
+                    <input type="radio" name="identityType" value="anonymous" onclick="toggleIdentity()"> Anonymous
+                </label>
+                <label>
+                    <input type="radio" name="identityType" value="identified" checked onclick="toggleIdentity()"> With
+                    Student ID Number
+                </label>
+            </div>
+
+            <!-- Student Number -->
+            <div id="studentNumberField">
+                <label></label>
+                <input type="text" id="studentNumber" name="studentNumber" placeholder="e.g. 03-01-2526-12345"
+                    maxlength="20" pattern="[0-9\-]+" required>
+            </div>
+
+            <label>Categories</label>
+            <select name="category" required>
+                <option value="rooms">Rooms & Facilities</option>
+                <option value="cafeteria">Cafeteria</option>
+                <option value="school">School Concern & Feedbacks </option>
+                <option value="it">IT Concern & Feedbacks </option>
+            </select>
+
+            <label>Subject</label>
+            <input type="text" name="subject" placeholder=" " required>
+
+            <label>Details</label>
+            <textarea rows="5" id="detailText" name="details" placeholder="Describe the complaint..."
+                required></textarea>
+
+            <button type="submit" class="submit-btn" id="submitBtn">SUBMIT</button>
+        </form>
+    </section>
+
+    <!-- Ticket Number Modal -->
+    <div id="ticketModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h2>Submission Successful!</h2>
+            <p>Your ticket number is:</p>
+            <div class="ticket-number-display" id="ticketNumberDisplay"></div>
+            <p style="font-size: 0.9em; color: #666; margin-top: 15px;">Please save this number for your records.</p>
+            <button class="submit-btn" onclick="closeTicketModal()" style="margin-top: 20px;">Close</button>
+        </div>
+    </div>
+
+    <!-- Track Ticket Section -->
+    <section id="track" class="track-section">
+        <h2>Track Your Ticket</h2>
+        <div class="gold-line" style="margin: 10px auto;"></div>
+        <p>Enter your ticket number to check the status of your complaint or feedback.</p>
+
+        <form class="track-form" id="trackForm">
+            <div style="display: flex; gap: 0; margin-bottom: 20px; align-items: center;">
+                <input type="text" id="searchTicket" placeholder="e.g. TKT-20260330-12345" required style="flex: 1;">
+                <button type="submit" class="submit-btn"
+                    style="flex: 0 0 auto; width: auto; padding: 12px 15px; margin: 0; margin-bottom:20px; border-radius: 0 4px 4px 0;">Search</button>
+            </div>
+        </form>
+
+        <!-- Track Result -->
+        <div id="trackResult" style="display: none; margin-top: 30px;">
+            <div class="ticket-result">
+                <div class="result-item">
+                    <strong>Ticket Number:</strong>
+                    <span id="resultTicketNumber"></span>
+                </div>
+                <div class="result-item">
+                    <strong>Status:</strong>
+                    <span id="resultStatus" class="status-badge"></span>
+                </div>
+                <button class="submit-btn" onclick="resetTrack()" style="margin-top: 10px;">Search Another
+                    Ticket</button>
+            </div>
+        </div>
+
+        <!-- No Result -->
+        <div id="trackNoResult"
+            style="display: none; margin-top: 30px; text-align: center; color: #d9534f; font-weight: bold;">
+            <p>Ticket not found. Please check the ticket number and try again.</p>
+            <button class="submit-btn" onclick="resetTrack()" style="margin-top: 10px;">Try Again</button>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-container">
+            <div class="footer-about">
+                <h3 class="pa">Need Immediate Assistance?</h3>
+                <p class="par" style="font-style: italic;">
+                    
+If your concern / feedbacks is urgent or involves a matter of immediate safety, please do not wait for a website response. Contact the Developer Team or visit at (CSDL) Center for Student Development and Leadership.
+
+                </p>
+            </div>
+
+            <div class="footer-members">
+                <h3>Website Developers</h3>
+                <ul>
+                    <li><a href="https://xian401.github.io/Xian-Portfolio-/" target="_blank">Achera, Christian</a> <span
+                            class="verify-badge">✔</span></li>
+                    <li><a href="https://nathanmontaniel.github.io/project/folio.html" target="_blank">Montaniel,
+                            Nathan</a> <span class="verify-badge">✔</span></li>
+                    <li><a href="https://sevastianesuni.github.io/Suni-Sevastiane-F.-Portfolio/htmlXcss.html"
+                            target="_blank">Suni, Sevastiane</a> <span class="verify-badge">✔</span></li>
+                    <li><a href="https://xian401.github.io/JM-Gutierrez-Portfolio/" target="_blank">Gutierrez,
+                            Jomedes</a> <span class="verify-badge">✔</span></li>
+                    <li><a href="https://spiffy-liger-533c18.netlify.app/" target="_blank">Estrada, Juan</a> <span
+                            class="verify-badge">✔</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            &copy; 2026 Student Complaint & Feedback Website | ITE-399
+        </div>
+    </footer>
+
+    <!-- Chatbot Icon -->
+    <a href="#" class="chatbot-icon" aria-label="Chatbot" onclick="toggleChatbot(event)">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+    </a>
+
+    <!-- Chatbot Window -->
+    <div id="chatbotWindow" class="chatbot-window">
+        <div class="chatbot-header">
+            <h4>Support Bot</h4>
+            <span class="close-chat" onclick="toggleChatbot(event)">&times;</span>
+        </div>
+        <div class="chatbot-messages" id="chatbotMessages">
+            <div class="chat-message bot-message">
+                Hello! How can I help you today? You can ask me about submitting a complaint, giving feedback, or tracking a ticket.
+            </div>
+        </div>
+        <div class="chatbot-quick-actions">
+            <button onclick="sendQuickAction('File Complaint')">💬 File Complaint</button>
+            <button onclick="sendQuickAction('Give Feedback')">👍 Give Feedback</button>
+            <button onclick="sendQuickAction('Track Ticket')">🔍 Track Ticket</button>
+            <button onclick="sendQuickAction('Thank you')">🙏 Thank you</button>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" id="chatInput" placeholder="Type a message..." onkeypress="handleChatKeyPress(event)">
+            <button onclick="sendChatMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        function setMode(mode) {
+            const cToggle = document.getElementById('cToggle');
+            const fToggle = document.getElementById('fToggle');
+            const typeInput = document.getElementById('submissionType');
+            const submitBtn = document.getElementById('submitBtn');
+            const detailText = document.getElementById('detailText');
+
+            if (mode === 'complaint') {
+                cToggle.className = 'toggle-btn active-comp';
+                fToggle.className = 'toggle-btn';
+                typeInput.value = 'complaint';
+                submitBtn.innerText = 'SUBMIT COMPLAINT';
+                submitBtn.style.background = '#d9534f';
+                detailText.placeholder = 'Describe the complaint in detail...';
+            } else {
+                fToggle.className = 'toggle-btn active-feed';
+                cToggle.className = 'toggle-btn';
+                typeInput.value = 'feedback';
+                submitBtn.innerText = 'SUBMIT FEEDBACK';
+                submitBtn.style.background = '#5cb85c';
+                detailText.placeholder = 'Share your feedback or suggestions...';
+            }
+        }
+
+        function toggleIdentity() {
+            const identityType = document.querySelector('input[name="identityType"]:checked').value;
+            const studentField = document.getElementById('studentNumberField');
+            const studentInput = document.getElementById('studentNumber');
+
+            if (identityType === 'anonymous') {
+                studentField.style.display = 'none';
+                studentInput.required = false;
+                studentInput.value = '';
+            } else {
+                studentField.style.display = 'block';
+                studentInput.required = true;
+            }
+        }
+
+        function generateTicketNumber() {
+            // Format: TKT-YYYYMMDD-RANDOMNUMBER
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const random = Math.floor(Math.random() * 100000).toString().padStart(5, '0');
+            return `TKT-${year}${month}${day}-${random}`;
+        }
+
+        function showTicketModal(ticketNumber) {
+            document.getElementById('ticketNumberDisplay').innerText = ticketNumber;
+            document.getElementById('ticketModal').style.display = 'flex';
+        }
+
+        function closeTicketModal() {
+            document.getElementById('ticketModal').style.display = 'none';
+            document.getElementById('mainForm').submit();
+        }
+
+        // Handle form submission
+        document.getElementById('mainForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const ticketNumber = generateTicketNumber();
+
+            // Collect form data
+            const formData = {
+                ticketNumber: ticketNumber,
+                type: document.getElementById('submissionType').value,
+                identityType: document.querySelector('input[name="identityType"]:checked').value,
+                studentNumber: document.getElementById('studentNumber').value || 'Anonymous',
+                category: document.querySelector('select[name="category"]').value,
+                subject: document.querySelector('input[name="subject"]').value,
+                details: document.querySelector('textarea[name="details"]').value,
+                submittedDate: new Date().toLocaleString(),
+                status: 'Pending'
+            };
+
+            // Save to localStorage
+            saveTicketToStorage(ticketNumber, formData);
+
+            // Store ticket number in a hidden field
+            const ticketField = document.createElement('input');
+            ticketField.type = 'hidden';
+            ticketField.name = 'ticketNumber';
+            ticketField.value = ticketNumber;
+            this.appendChild(ticketField);
+
+            // Show ticket modal
+            showTicketModal(ticketNumber);
+        });
+
+        // Save ticket to localStorage
+        function saveTicketToStorage(ticketNumber, data) {
+            let allTickets = JSON.parse(localStorage.getItem('feedback_tickets')) || {};
+            allTickets[ticketNumber] = data;
+            localStorage.setItem('feedback_tickets', JSON.stringify(allTickets));
+        }
+
+        // Track Ticket Functions
+        document.getElementById('trackForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const ticketNumber = document.getElementById('searchTicket').value.trim();
+            trackTicket(ticketNumber);
+        });
+
+        function trackTicket(ticketNumber) {
+            // Retrieve from localStorage
+            const allTickets = JSON.parse(localStorage.getItem('feedback_tickets')) || {};
+            const ticketData = allTickets[ticketNumber];
+
+            if (ticketData) {
+                displayTrackResult(ticketData);
+            } else {
+                showNoResult();
+            }
+        }
+
+        function displayTrackResult(data) {
+            document.getElementById('resultTicketNumber').innerText = data.ticketNumber;
+            document.getElementById('resultStatus').innerText = data.status;
+            document.getElementById('resultStatus').className = 'status-badge status-' + data.status.toLowerCase().replace(' ', '-');
+
+            document.getElementById('trackResult').style.display = 'block';
+            document.getElementById('trackNoResult').style.display = 'none';
+        }
+
+        function showNoResult() {
+            document.getElementById('trackResult').style.display = 'none';
+            document.getElementById('trackNoResult').style.display = 'block';
+        }
+
+        function resetTrack() {
+            document.getElementById('searchTicket').value = '';
+            document.getElementById('trackResult').style.display = 'none';
+            document.getElementById('trackNoResult').style.display = 'none';
+            document.getElementById('searchTicket').focus();
+        }
+
+        // Chatbot Functions
+        function toggleChatbot(e) {
+            e.preventDefault();
+            const window = document.getElementById('chatbotWindow');
+            if (window.style.display === 'none' || window.style.display === '') {
+                window.style.display = 'flex';
+            } else {
+                window.style.display = 'none';
+            }
+        }
+
+        function handleChatKeyPress(e) {
+            if (e.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+
+        function sendQuickAction(text) {
+            const inputField = document.getElementById('chatInput');
+            inputField.value = text;
+            sendChatMessage();
+        }
+
+        function sendChatMessage() {
+            const inputField = document.getElementById('chatInput');
+            const message = inputField.value.trim();
+            if (!message) return;
+
+            addChatMessage('user-message', message);
+            inputField.value = '';
+
+            // Show typing indicator
+            const messageArea = document.getElementById('chatbotMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing-indicator';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = '<span></span><span></span><span></span>';
+            messageArea.appendChild(typingDiv);
+            messageArea.scrollTop = messageArea.scrollHeight;
+
+            // Wait 1.5 seconds, remove indicator, and type response
+            setTimeout(() => {
+                const response = getLogicalResponse(message.toLowerCase());
+                typingDiv.remove();
+                typeBotMessage(response);
+            }, 1000);
+        }
+
+        function addChatMessage(className, text) {
+            const messageArea = document.getElementById('chatbotMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'chat-message ' + className;
+            messageDiv.innerText = text;
+            messageArea.appendChild(messageDiv);
+            messageArea.scrollTop = messageArea.scrollHeight;
+        }
+
+        function typeBotMessage(text) {
+            const messageArea = document.getElementById('chatbotMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'chat-message bot-message';
+            messageArea.appendChild(messageDiv);
+            
+            let i = 0;
+            const typingSpeed = 30; // ms per character
+            
+            function typeWriter() {
+                if (i < text.length) {
+                    messageDiv.innerHTML += text.charAt(i);
+                    i++;
+                    messageArea.scrollTop = messageArea.scrollHeight;
+                    setTimeout(typeWriter, typingSpeed);
+                }
+            }
+            
+            typeWriter();
+        }
+
+        function getLogicalResponse(msg) {
+            if (msg.includes('hello') || msg.includes('hi') || msg.includes('hey')) {
+                return "Hello again! You can ask me about complaints, feedback, or ticket tracking.";
+            } else if (msg.includes('thank you') || msg.includes('thankyou') || msg.includes('thanks')) {
+                return "Welcome😊 ";
+            } else if (msg.includes('sino ang pinaka maganda na teacher') || msg.includes('maganda') || msg.includes('pretty') || msg.includes('best intructor') || msg.includes('best instructor') || msg.includes('mabait') || msg.includes('kind')) {
+                return "Si Ma'am Rhea Grace Martinez";
+            } else if (msg.includes('complaint') || msg.includes('report') || msg.includes('issue')) {
+                return "To file a complaint, please scroll to the 'Submit Your Complaint | Feedback' section, select the 'FILE COMPLAINT' button, and fill out the form.";
+            } else if (msg.includes('feedback') || msg.includes('suggestion')) {
+                return "We value your feedback! Scroll down to the form section, click on 'GIVE FEEDBACK', and share your thoughts with us.";
+            } else if (msg.includes('track') || msg.includes('ticket') || msg.includes('status')) {
+                return "To check your submission status, go to the 'Track Your Ticket' section near the bottom of the page and enter your ticket number (e.g., TKT-20260330-12345).";
+            } else if (msg.includes('urgent') || msg.includes('safety') || msg.includes('immediate')) {
+                return "If this is an urgent matter or involves safety, DO NOT wait for a website response! Please contact the Developer Team or CSDL directly immediately.";
+            } else {
+                return "I'm sorry, I don't quite understand that. Try asking about 'complaint', 'feedback', or 'track ticket'.";
+            }
+        }
+    </script>
+
+</body>
+
+</html>
